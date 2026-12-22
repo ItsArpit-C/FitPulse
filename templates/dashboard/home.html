@@ -1,0 +1,579 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <!-- ================= DASHBOARD HEADER ================= -->
+    <div class="mb-4">
+        <h1>Welcome, {{ user.username }} </h1>
+        
+        <p class="text-muted">
+            Your personal fitness and nutrition dashboard.
+        </p>
+
+        <a href="{% url 'food_log' %}"
+            class="btn btn-success mb-4">
+
+            🍎 Track Today's Food
+
+        </a>
+
+        <a href="{% url 'analytics' %}"
+            class="btn btn-primary mb-3">
+
+            📊 View My Progress
+
+        </a>
+    </div>
+
+
+    <!-- ================= PROFILE SECTION ================= -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h3>Your Profile</h3>
+
+            <div class="row mt-3">
+
+                <div class="col-md-3 mb-3">
+                    <strong>Age</strong>
+                    <p>{{ profile.age }} years</p>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <strong>Height</strong>
+                    <p>{{ profile.height }} cm</p>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <strong>Weight</strong>
+                    <p>{{ profile.weight }} kg</p>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <strong>Goal</strong>
+                    <p>{{ profile.get_goal_display }}</p>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h4>BMI: {{ profile.bmi }}</h4>
+
+            <p>
+                Category:
+                <span class="badge bg-info">
+                    {{ profile.bmi_category }}
+                </span>
+            </p>
+
+            <a href="{% url 'profile_setup' %}"
+               class="btn btn-outline-primary">
+                Update Profile
+            </a>
+
+        </div>
+    </div>
+
+
+    <!-- ================= DIET PLAN SECTION ================= -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h3>🥗 Your Diet Plan</h3>
+
+            {% if meal_plan %}
+
+                <h5 class="mt-3">
+                    {{ meal_plan.name }}
+                </h5>
+
+                <p class="text-muted">
+                    {{ meal_plan.description }}
+                </p>
+
+
+                <!-- DAILY NUTRITION SUMMARY -->
+                <div class="row mt-3">
+
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card bg-light p-3">
+                            <strong>Calories</strong>
+                            <h4>
+                                {{ meal_plan.total_nutrients.calories|floatformat:0 }}
+                                kcal
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card bg-light p-3">
+                            <strong>Protein</strong>
+                            <h4>
+                                {{ meal_plan.total_nutrients.protein|floatformat:1 }}
+                                g
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card bg-light p-3">
+                            <strong>Carbs</strong>
+                            <h4>
+                                {{ meal_plan.total_nutrients.carbs|floatformat:1 }}
+                                g
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card bg-light p-3">
+                            <strong>Fat</strong>
+                            <h4>
+                                {{ meal_plan.total_nutrients.fat|floatformat:1 }}
+                                g
+                            </h4>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- MEALS -->
+                {% for meal in meal_plan.meals.all %}
+
+                    <div class="card mt-3 border">
+
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                {{ meal.name }}
+                            </h5>
+
+                            <small class="text-muted">
+                                {{ meal.get_meal_type_display }}
+                            </small>
+                        </div>
+
+
+                        <div class="card-body">
+
+                            <div class="table-responsive">
+
+                                <table class="table table-striped">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Food</th>
+                                            <th>Quantity</th>
+                                            <th>Calories</th>
+                                            <th>Protein</th>
+                                            <th>Carbs</th>
+                                            <th>Fat</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        {% for item in meal.items.all %}
+
+                                            <tr>
+
+                                                <td>
+                                                    {{ item.food.name }}
+                                                </td>
+
+                                                <td>
+                                                    {{ item.quantity_grams }} g
+                                                </td>
+
+                                                <td>
+                                                    {{ item.nutrients.calories|floatformat:1 }}
+                                                </td>
+
+                                                <td>
+                                                    {{ item.nutrients.protein|floatformat:1 }} g
+                                                </td>
+
+                                                <td>
+                                                    {{ item.nutrients.carbs|floatformat:1 }} g
+                                                </td>
+
+                                                <td>
+                                                    {{ item.nutrients.fat|floatformat:1 }} g
+                                                </td>
+
+                                            </tr>
+
+                                        {% endfor %}
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="alert alert-warning mt-3">
+                    No diet plan available for your current goal.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= WORKOUT PLAN SECTION ================= -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h3>🏋️ Your Workout Plan</h3>
+
+            {% if workout_plan %}
+
+                <h5 class="mt-3">
+                    {{ workout_plan.name }}
+                </h5>
+
+                <p class="text-muted">
+                    {{ workout_plan.description }}
+                </p>
+
+                <p>
+                    <strong>
+                        Training days per week:
+                    </strong>
+                    {{ workout_plan.days_per_week }}
+                </p>
+
+
+                {% regroup workout_plan.workout_exercises.all by day_number as workout_days %}
+
+
+                {% for day in workout_days %}
+
+                    <div class="card mt-3">
+
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                Day {{ day.grouper }}
+                            </h5>
+                        </div>
+
+                        <div class="card-body">
+
+                            <div class="table-responsive">
+
+                                <table class="table table-striped">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Exercise</th>
+                                            <th>Muscle</th>
+                                            <th>Sets</th>
+                                            <th>Reps</th>
+                                            <th>Rest</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        {% for exercise in day.list %}
+
+                                            <tr>
+
+                                                <td>
+                                                    {{ exercise.exercise.name }}
+                                                </td>
+
+                                                <td>
+                                                    {{ exercise.exercise.get_muscle_group_display }}
+                                                </td>
+
+                                                <td>
+                                                    {{ exercise.sets }}
+                                                </td>
+
+                                                <td>
+                                                    {{ exercise.reps }}
+                                                </td>
+
+                                                <td>
+                                                    {{ exercise.rest_seconds }} sec
+                                                </td>
+
+                                            </tr>
+
+                                        {% endfor %}
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="alert alert-warning mt-3">
+                    No workout plan available for your current goal.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= FOOD SEARCH SECTION ================= -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h3>🔍 Food Search</h3>
+
+            <p class="text-muted">
+                Search foods and check their nutritional values per 100g.
+            </p>
+
+
+            <!-- SEARCH INPUT -->
+            <input
+                type="text"
+                id="foodSearch"
+                class="form-control"
+                placeholder="Search foods... (e.g. paneer, oats, banana)"
+                autocomplete="off"
+            >
+
+
+            <!-- PREFERRED FOOD FILTER -->
+            <div class="form-check mt-3">
+
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="preferredOnly"
+                >
+
+                <label
+                    class="form-check-label"
+                    for="preferredOnly"
+                >
+                    Show only my preferred foods
+                </label>
+
+            </div>
+
+
+            <!-- SEARCH RESULTS -->
+            <div id="foodResults" class="mt-3"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= JAVASCRIPT FOOD SEARCH ================= -->
+<script>
+
+    const searchInput = document.getElementById("foodSearch");
+
+    const resultsContainer = document.getElementById("foodResults");
+
+    const preferredCheckbox = document.getElementById("preferredOnly");
+
+
+    // Search whenever user types
+    searchInput.addEventListener("input", searchFoods);
+
+
+    // Search again whenever preference filter changes
+    preferredCheckbox.addEventListener("change", searchFoods);
+
+
+    async function searchFoods() {
+
+        const query = searchInput.value.trim();
+
+        const preferredOnly = preferredCheckbox.checked;
+
+
+        // Don't search for less than 2 characters
+        if (query.length < 2) {
+
+            resultsContainer.innerHTML = "";
+
+            return;
+        }
+
+
+        resultsContainer.innerHTML =
+            "<p class='text-muted'>Searching...</p>";
+
+
+        try {
+
+            // Send request to Django backend
+            const response = await fetch(
+                `/nutrition/search/?q=${encodeURIComponent(query)}&preferred=${preferredOnly}`
+            );
+
+
+            if (!response.ok) {
+
+                throw new Error("Failed to fetch foods");
+
+            }
+
+
+            // Convert response into JavaScript object
+            const data = await response.json();
+
+
+            // Clear previous results
+            resultsContainer.innerHTML = "";
+
+
+            // If no foods found
+            if (data.foods.length === 0) {
+
+                resultsContainer.innerHTML = `
+                    <div class="alert alert-warning">
+                        No foods found.
+                    </div>
+                `;
+
+                return;
+            }
+
+
+            // Display every food
+            data.foods.forEach(food => {
+
+                const card = document.createElement("div");
+
+                card.className = "card mb-3";
+
+
+                card.innerHTML = `
+
+                    <div class="card-body">
+
+                        <h5 class="card-title">
+                            ${food.name}
+                        </h5>
+
+                        <small class="text-muted">
+                            ${food.category}
+                        </small>
+
+                        <hr>
+
+                        <div class="row">
+
+                            <div class="col-6 col-md-4 mb-2">
+
+                                <strong>Calories</strong>
+
+                                <p>
+                                    ${food.calories} kcal
+                                </p>
+
+                            </div>
+
+
+                            <div class="col-6 col-md-4 mb-2">
+
+                                <strong>Protein</strong>
+
+                                <p>
+                                    ${food.protein} g
+                                </p>
+
+                            </div>
+
+
+                            <div class="col-6 col-md-4 mb-2">
+
+                                <strong>Carbs</strong>
+
+                                <p>
+                                    ${food.carbs} g
+                                </p>
+
+                            </div>
+
+
+                            <div class="col-6 col-md-4 mb-2">
+
+                                <strong>Fat</strong>
+
+                                <p>
+                                    ${food.fat} g
+                                </p>
+
+                            </div>
+
+
+                            <div class="col-6 col-md-4 mb-2">
+
+                                <strong>Fiber</strong>
+
+                                <p>
+                                    ${food.fiber} g
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+
+                // Add card to webpage
+                resultsContainer.appendChild(card);
+
+            });
+
+
+        } catch (error) {
+
+            resultsContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    Unable to search foods. Please try again.
+                </div>
+            `;
+
+            console.error(error);
+
+        }
+
+    }
+
+</script>
+
+{% endblock %}

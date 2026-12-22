@@ -1,0 +1,66 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Your Profile | FitPulse{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-md-7">
+
+        <div class="card shadow p-4">
+
+            <h2 class="text-center mb-2">
+                Let's Build Your Fitness Profile
+            </h2>
+
+            <p class="text-muted text-center mb-4">
+                Enter your details to calculate your BMI
+                and personalize your fitness plan.
+            </p>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="text-muted">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <button type="submit"
+                        class="btn btn-success w-100 mt-3">
+                    Save Profile & Continue
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

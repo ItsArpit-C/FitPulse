@@ -1,0 +1,383 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Fitness Analytics | FitPulse{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <h1>📊 Fitness Analytics</h1>
+
+    <p class="text-muted">
+        Monitor your daily nutrition and weight progress.
+    </p>
+
+
+    <!-- ================= CALORIE SUMMARY ================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h3>🔥 Today's Calories</h3>
+
+            <h2>
+                {{ totals.calories|floatformat:0 }} kcal
+            </h2>
+
+            <p class="text-muted">
+                Calories consumed today
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= MACRO SUMMARY ================= -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-3 col-6 mb-3">
+
+            <div class="card shadow-sm p-3">
+
+                <h5>Protein</h5>
+
+                <h3>
+                    {{ totals.protein|floatformat:1 }} g
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3 col-6 mb-3">
+
+            <div class="card shadow-sm p-3">
+
+                <h5>Carbohydrates</h5>
+
+                <h3>
+                    {{ totals.carbs|floatformat:1 }} g
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3 col-6 mb-3">
+
+            <div class="card shadow-sm p-3">
+
+                <h5>Fat</h5>
+
+                <h3>
+                    {{ totals.fat|floatformat:1 }} g
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3 col-6 mb-3">
+
+            <div class="card shadow-sm p-3">
+
+                <h5>Fiber</h5>
+
+                <h3>
+                    {{ totals.fiber|floatformat:1 }} g
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= MACRO CHART ================= -->
+
+    <!-- MACRO CHART -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h3>Macro Distribution</h3>
+
+            <div style="height: 300px; max-width: 400px; margin: auto;">
+                <canvas id="macroChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= WEIGHT ENTRY ================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h3>⚖️ Record Your Weight</h3>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <div class="mb-3">
+
+                    {{ form.weight.label_tag }}
+
+                    {{ form.weight }}
+
+                    {% for error in form.weight.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    Save Weight
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= WEIGHT CHART ================= -->
+
+    <!-- WEIGHT CHART -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h3>📈 Weight History</h3>
+
+            {% if weight_logs %}
+
+                <div style="height: 300px; width: 100%;">
+                    <canvas id="weightChart"></canvas>
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-info">
+                    No weight records yet.
+                    Add your first entry to start tracking progress.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= WEIGHT HISTORY TABLE ================= -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h3>Weight History</h3>
+
+            {% if weight_logs %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-striped">
+
+                        <thead>
+
+                            <tr>
+                                <th>Date</th>
+                                <th>Weight</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for log in weight_logs %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ log.date }}
+                                    </td>
+
+                                    <td>
+                                        {{ log.weight }} kg
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <a
+        href="{% url 'dashboard' %}"
+        class="btn btn-outline-primary"
+    >
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+
+<!-- ================= CHART.JS ================= -->
+
+{{ weight_dates|json_script:"weight-dates-data" }}
+{{ weight_values|json_script:"weight-values-data" }}
+{{ totals|json_script:"nutrition-totals-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+
+    // ================= MACRO CHART =================
+
+    const macroCanvas =
+        document.getElementById('macroChart');
+
+    const nutritionTotals = JSON.parse(
+        document.getElementById('nutrition-totals-data').textContent
+    );
+
+    new Chart(macroCanvas, {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: [
+                'Protein',
+                'Carbohydrates',
+                'Fat'
+            ],
+
+            datasets: [{
+
+                data: [
+                    nutritionTotals.protein,
+                    nutritionTotals.carbs,
+                    nutritionTotals.fat
+                ],
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            plugins: {
+
+                legend: {
+
+                    position: 'bottom'
+
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // ================= WEIGHT CHART =================
+
+    const weightCanvas =
+        document.getElementById('weightChart');
+
+
+    if (weightCanvas) {
+
+        new Chart(weightCanvas, {
+
+            type: 'line',
+
+            data: {
+
+                labels: JSON.parse(
+                    document.getElementById('weight-dates-data').textContent
+                ),
+
+                datasets: [{
+
+                    label: 'Weight (kg)',
+
+                    data: JSON.parse(
+                        document.getElementById('weight-values-data').textContent
+                    ),
+
+                    tension: 0.3,
+
+                    fill: false,
+
+                    pointRadius: 5,
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                scales: {
+
+                    y: {
+
+                        title: {
+
+                            display: true,
+
+                            text: 'Weight in kg'
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+</script>
+
+{% endblock %}

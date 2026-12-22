@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# Environments
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Django local state: build it with `migrate` and the seed commands instead
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# Archives and OS / editor files
+*.zip
+.DS_Store
+.idea/
+.vscode/

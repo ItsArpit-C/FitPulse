@@ -1,0 +1,728 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <h1>🍎 Daily Food Tracker</h1>
+
+    <p class="text-muted">
+        Track your daily food intake and monitor your nutrition.
+    </p>
+
+
+    <!-- DAILY SUMMARY -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h3>Today's Nutrition</h3>
+
+            <div class="row mt-3">
+
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card bg-light p-3">
+                        <strong>Calories</strong>
+                        <h4>
+                            {{ totals.calories|floatformat:1 }} kcal
+                        </h4>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card bg-light p-3">
+                        <strong>Protein</strong>
+                        <h4>
+                            {{ totals.protein|floatformat:1 }} g
+                        </h4>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card bg-light p-3">
+                        <strong>Carbs</strong>
+                        <h4>
+                            {{ totals.carbs|floatformat:1 }} g
+                        </h4>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card bg-light p-3">
+                        <strong>Fat</strong>
+                        <h4>
+                            {{ totals.fat|floatformat:1 }} g
+                        </h4>
+                    </div>
+                </div>
+
+            </div>
+
+            <p>
+                <strong>Fiber:</strong>
+                {{ totals.fiber|floatformat:1 }} g
+            </p>
+
+        </div>
+
+    </div>
+
+
+    
+    <!-- LIVE USDA FOOD SEARCH -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h3>🔎 Search Food Database</h3>
+
+            <p class="text-muted">
+                Search foods directly from USDA FoodData Central.
+            </p>
+
+            <input
+                type="text"
+                id="usdaSearchInput"
+                class="form-control"
+                placeholder="Search food... e.g. paneer, banana, oats"
+                autocomplete="off"
+            >
+
+            <div id="usdaSearchStatus" class="mt-3"></div>
+
+            <div id="usdaResults" class="mt-3"></div>
+
+            <form id="csrfForm" style="display:none;">
+                {% csrf_token %}
+            </form>
+
+
+            <!-- SELECTED FOOD -->
+            <div
+                id="selectedFoodBox"
+                class="card bg-light mt-3 p-3"
+                style="display:none;"
+            >
+
+                <h5 id="selectedFoodName"></h5>
+
+                <p id="selectedFoodNutrition"
+                class="text-muted">
+                </p>
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Quantity (grams)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="foodQuantity"
+                        class="form-control"
+                        value="100"
+                        min="1"
+                        step="1"
+                    >
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Meal
+                    </label>
+
+                    <select
+                        id="foodMealType"
+                        class="form-select"
+                    >
+
+                        <option value="breakfast">
+                            Breakfast
+                        </option>
+
+                        <option value="lunch">
+                            Lunch
+                        </option>
+
+                        <option value="dinner">
+                            Dinner
+                        </option>
+
+                        <option value="snack">
+                            Snack
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div id="quantityNutrition"
+                    class="alert alert-info">
+
+                    Nutrition for selected quantity will appear here.
+
+                </div>
+
+
+                <button
+                    id="addUSDAFoodButton"
+                    class="btn btn-success"
+                >
+
+                    ➕ Add to Food Log
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- TODAY'S FOOD LOG -->
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <h3>📋 Today's Food Entries</h3>
+
+
+            {% if food_logs %}
+
+                <div class="table-responsive mt-3">
+
+                    <table class="table table-striped">
+
+                        <thead>
+
+                            <tr>
+                                <th>Food</th>
+                                <th>Quantity</th>
+                                <th>Meal</th>
+                                <th>Calories</th>
+                                <th>Protein</th>
+                                <th>Carbs</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for log in food_logs %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ log.food.name }}
+                                    </td>
+
+                                    <td>
+                                        {{ log.quantity_grams }} g
+                                    </td>
+
+                                    <td>
+                                        {{ log.get_meal_type_display }}
+                                    </td>
+
+                                    <td>
+                                        {{ log.nutrients.calories|floatformat:1 }}
+                                    </td>
+
+                                    <td>
+                                        {{ log.nutrients.protein|floatformat:1 }} g
+                                    </td>
+
+                                    <td>
+                                        {{ log.nutrients.carbs|floatformat:1 }} g
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-info mt-3">
+
+                    You haven't logged any food today.
+
+                    Start by adding your first meal!
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- BACK TO DASHBOARD -->
+    <div class="mt-4">
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="btn btn-outline-primary"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+
+
+
+
+<script>
+
+let selectedUSDAFood = null;
+
+
+// ================= SEARCH =================
+
+const searchInput = document.getElementById('usdaSearchInput');
+
+const resultsContainer = document.getElementById('usdaResults');
+
+const statusContainer = document.getElementById('usdaSearchStatus');
+
+const selectedBox = document.getElementById('selectedFoodBox');
+
+
+let searchTimeout = null;
+
+
+searchInput.addEventListener('input', function () {
+
+    const query = this.value.trim();
+
+    clearTimeout(searchTimeout);
+
+    selectedBox.style.display = 'none';
+
+    resultsContainer.innerHTML = '';
+
+    statusContainer.innerHTML = '';
+
+
+    if (query.length < 2) {
+
+        statusContainer.textContent =
+            'Enter at least 2 characters.';
+
+        return;
+
+    }
+
+
+    statusContainer.textContent = 'Searching USDA...';
+
+
+    // Wait 500ms after typing before calling API
+    searchTimeout = setTimeout(function () {
+
+        searchUSDA(query);
+
+    }, 500);
+
+});
+
+
+// ================= FETCH RESULTS =================
+
+async function searchUSDA(query) {
+
+    try {
+
+        const response = await fetch(
+            `/nutrition/usda-search/?q=${encodeURIComponent(query)}`
+        );
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error || 'Search failed'
+            );
+
+        }
+
+
+        displayResults(data.foods);
+
+
+    } catch (error) {
+
+        statusContainer.innerHTML =
+            '<div class="alert alert-danger">' +
+            'Unable to search USDA. Please try again.' +
+            '</div>';
+
+    }
+
+}
+
+
+// ================= DISPLAY RESULTS =================
+
+function displayResults(foods) {
+
+    resultsContainer.innerHTML = '';
+
+    statusContainer.innerHTML = '';
+
+
+    if (!foods || foods.length === 0) {
+
+        statusContainer.innerHTML =
+            '<div class="alert alert-warning">' +
+            'No foods found.' +
+            '</div>';
+
+        return;
+
+    }
+
+
+    statusContainer.textContent =
+        `${foods.length} results found`;
+
+
+    foods.forEach(function (food) {
+
+        const card = document.createElement('div');
+
+        card.className =
+            'card mb-2 p-3';
+
+
+        const name = document.createElement('h6');
+
+        name.textContent = food.name;
+
+
+        const type = document.createElement('small');
+
+        type.className = 'text-muted';
+
+        type.textContent =
+            food.data_type || 'USDA food';
+
+
+        const nutrition = document.createElement('p');
+
+        nutrition.className = 'mb-2';
+
+        nutrition.textContent =
+            `${food.calories} kcal | ` +
+            `Protein ${food.protein}g | ` +
+            `Carbs ${food.carbs}g | ` +
+            `Fat ${food.fat}g per 100g`;
+
+
+        const button = document.createElement('button');
+
+        button.className =
+            'btn btn-sm btn-outline-primary';
+
+        button.textContent = 'Select Food';
+
+
+        button.addEventListener('click', function () {
+
+            selectFood(food);
+
+        });
+
+
+        card.appendChild(name);
+
+        card.appendChild(type);
+
+        card.appendChild(nutrition);
+
+        card.appendChild(button);
+
+
+        resultsContainer.appendChild(card);
+
+    });
+
+}
+
+
+// ================= SELECT FOOD =================
+
+function selectFood(food) {
+
+    selectedUSDAFood = food;
+
+
+    selectedBox.style.display = 'block';
+
+
+    document.getElementById(
+        'selectedFoodName'
+    ).textContent = food.name;
+
+
+    document.getElementById(
+        'selectedFoodNutrition'
+    ).textContent =
+
+        `Per 100g: ${food.calories} kcal | ` +
+        `Protein: ${food.protein}g | ` +
+        `Carbs: ${food.carbs}g | ` +
+        `Fat: ${food.fat}g`;
+
+
+    document.getElementById(
+        'foodQuantity'
+    ).value = 100;
+
+
+    calculateQuantityNutrition();
+
+}
+
+
+// ================= QUANTITY CALCULATION =================
+
+const quantityInput = document.getElementById('foodQuantity');
+
+
+quantityInput.addEventListener(
+    'input',
+    calculateQuantityNutrition
+);
+
+
+function calculateQuantityNutrition() {
+
+    if (!selectedUSDAFood) return;
+
+
+    const grams = Number(quantityInput.value);
+
+
+    if (!grams || grams <= 0) {
+
+        document.getElementById(
+            'quantityNutrition'
+        ).textContent =
+            'Enter a valid quantity.';
+
+        return;
+
+    }
+
+
+    const multiplier = grams / 100;
+
+
+    const calories =
+        selectedUSDAFood.calories * multiplier;
+
+    const protein =
+        selectedUSDAFood.protein * multiplier;
+
+    const carbs =
+        selectedUSDAFood.carbs * multiplier;
+
+    const fat =
+        selectedUSDAFood.fat * multiplier;
+
+    const fiber =
+        selectedUSDAFood.fiber * multiplier;
+
+
+    document.getElementById(
+        'quantityNutrition'
+    ).innerHTML =
+
+        `<strong>Nutrition for ${grams}g</strong><br>` +
+
+        `Calories: ${calories.toFixed(1)} kcal<br>` +
+
+        `Protein: ${protein.toFixed(1)}g<br>` +
+
+        `Carbs: ${carbs.toFixed(1)}g<br>` +
+
+        `Fat: ${fat.toFixed(1)}g<br>` +
+
+        `Fiber: ${fiber.toFixed(1)}g`;
+
+}
+
+
+// ================= ADD TO FOOD LOG =================
+
+document.getElementById(
+    'addUSDAFoodButton'
+).addEventListener('click', addUSDAFood);
+
+
+async function addUSDAFood() {
+
+    if (!selectedUSDAFood) {
+
+        alert('Please select a food first.');
+
+        return;
+
+    }
+
+
+    const quantity = Number(
+        document.getElementById('foodQuantity').value
+    );
+
+
+    const mealType = document.getElementById(
+        'foodMealType'
+    ).value;
+
+
+    if (!quantity || quantity <= 0) {
+
+        alert('Enter a valid quantity.');
+
+        return;
+
+    }
+
+
+    const button = document.getElementById(
+        'addUSDAFoodButton'
+    );
+
+    button.disabled = true;
+
+    button.textContent = 'Adding...';
+
+
+    try {
+
+        const response = await fetch(
+            '/nutrition/usda-log/',
+            {
+
+                method: 'POST',
+
+                headers: {
+
+                    'Content-Type': 'application/json',
+
+                    'X-CSRFToken': getCSRFToken(),
+
+                },
+
+                body: JSON.stringify({
+
+                    fdc_id: selectedUSDAFood.fdc_id,
+
+                    quantity_grams: quantity,
+
+                    meal_type: mealType,
+
+                }),
+
+            }
+        );
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error || 'Unable to add food'
+            );
+
+        }
+
+
+        alert(data.message);
+
+
+        // Refresh the page to update daily totals
+        window.location.reload();
+
+
+    } catch (error) {
+
+        alert(error.message);
+
+        button.disabled = false;
+
+        button.textContent = '➕ Add to Food Log';
+
+    }
+
+}
+
+
+// ================= CSRF TOKEN =================
+
+function getCSRFToken() {
+
+    const tokenInput = document.querySelector(
+        '[name=csrfmiddlewaretoken]'
+    );
+
+
+    if (tokenInput) {
+
+        return tokenInput.value;
+
+    }
+
+
+    const cookies = document.cookie.split(';');
+
+
+    for (let cookie of cookies) {
+
+        cookie = cookie.trim();
+
+
+        if (cookie.startsWith('csrftoken=')) {
+
+            return cookie.substring(
+                'csrftoken='.length
+            );
+
+        }
+
+    }
+
+
+    return '';
+
+}
+
+</script>
+
+
+{% endblock %}
